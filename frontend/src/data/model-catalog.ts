@@ -1,3 +1,5 @@
+import { liteMode } from "@/lib/api/demo";
+
 export type ModelCategory = "Vision" | "Language" | "Tabular" | "Agents";
 
 export type ModelSlug =
@@ -45,9 +47,10 @@ export const modelCatalog: Record<ModelCategory, ModelCard[]> = {
       name: "VGG16",
       slug: "voxelstack",
       type: "CNN (ImageNet)",
-      subtitle: "Pretrained Image Classifier",
-      description:
-        "Upload an image, then explore all 16 layers, their feature maps and Grad-CAM for the top predictions.",
+      subtitle: liteMode ? "Precomputed demo" : "Pretrained Image Classifier",
+      description: liteMode
+        ? "Explore two recorded predictions, 16 layers of feature maps and final-layer Grad-CAM."
+        : "Upload an image, then explore all 16 layers, their feature maps and Grad-CAM for the top predictions.",
       status: "available",
     },
     {

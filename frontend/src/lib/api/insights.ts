@@ -1,4 +1,5 @@
 import { getJson } from './client';
+import { demoFolder, demoJson } from './demo';
 
 interface RequestOptions {
     signal?: AbortSignal;
@@ -92,10 +93,14 @@ export interface GradcamInsight extends HeatmapInsight {
 const base = (analysisId: string) => `/api/v1/analyses/${encodeURIComponent(analysisId)}`;
 
 export function fetchInsightsOverview(analysisId: string, options: RequestOptions = {}): Promise<InsightsOverview> {
+    const folder = demoFolder(analysisId);
+    if (folder) return demoJson(`${folder}/overview.json`, options.signal);
     return getJson(`${base(analysisId)}/insights/`, options);
 }
 
 export function fetchLayerInsights(analysisId: string, layerId: string, options: RequestOptions = {}): Promise<LayerInsights> {
+    const folder = demoFolder(analysisId);
+    if (folder) return demoJson(`${folder}/${encodeURIComponent(layerId)}-insights.json`, options.signal);
     return getJson(`${base(analysisId)}/layers/${encodeURIComponent(layerId)}/insights/`, options);
 }
 
@@ -110,6 +115,10 @@ export function fetchGradcamInsight(
     classIdx: number | null,
     options: RequestOptions = {}
 ): Promise<GradcamInsight> {
+    const folder = demoFolder(analysisId);
+    if (folder && layerId && classIdx !== null) {
+        return demoJson(`${folder}/${encodeURIComponent(layerId)}-${classIdx}.json`, options.signal);
+    }
     const query = new URLSearchParams();
     if (layerId) query.set('layer_id', layerId);
     if (classIdx !== null) query.set('class_idx', String(classIdx));

@@ -6,7 +6,8 @@ import { WebGLGuard } from '@/components/ui/webgl-guard';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { channelImageUrl } from '@/lib/api/analyses';
+import { channelImageUrl, type AnalysisInput } from '@/lib/api/analyses';
+import { demoFolder, liteMode } from '@/lib/api/demo';
 import { explorerReducer, initialExplorerState, type InspectorTab, type ViewMode } from '@/lib/explorer/explorer-state';
 import { useAnalysis } from '@/hooks/useAnalysis';
 import { useArchitecture } from '@/hooks/useArchitecture';
@@ -24,7 +25,7 @@ const ArchitectureView3D = dynamic(() => import('./ArchitectureView3D'), {
 });
 
 export interface ExplorerInputContext {
-    analyze: (input: File | number[]) => void;
+    analyze: (input: AnalysisInput) => void;
     busy: boolean;
 }
 
@@ -64,13 +65,14 @@ export default function ModelExplorer({ model, title, description, renderInput }
     const cache = useResourceCache(analysis?.analysis_id ?? null);
 
     // What the heat maps are drawn over: the input of the analysis that is currently shown.
-    const [lastInput, setLastInput] = useState<File | number[] | null>(null);
+    const [lastInput, setLastInput] = useState<AnalysisInput | null>(null);
     const [heatmapBase, setHeatmapBase] = useState<HeatmapBase | null>(null);
     useEffect(() => {
         const input = lastInput;
         // An object URL needs an effect for its lifecycle (revoked in the cleanup), so state is set here on purpose.
         /* eslint-disable react-hooks/set-state-in-effect */
         if (!analysis || !input) return setHeatmapBase(null);
+        if (typeof input === 'string') return setHeatmapBase({ kind: 'image', src: `/vgg-demo/${input}/input.png` });
         if (Array.isArray(input)) return setHeatmapBase({ kind: 'pixels', pixels: input });
         const url = URL.createObjectURL(input);
         setHeatmapBase({ kind: 'image', src: url });
@@ -97,7 +99,8 @@ export default function ModelExplorer({ model, title, description, renderInput }
         [architecture, explorer.layerId]
     );
     const previewSrc = layer && explorer.channel !== null && analysisId
-        ? layerState?.urls[explorer.channel] ?? channelImageUrl(analysisId, layer.layer_id, explorer.channel)
+        ? layerState?.urls[explorer.channel] ?? layerState?.previews?.[explorer.channel]
+          ?? (demoFolder(analysisId) ? undefined : channelImageUrl(analysisId, layer.layer_id, explorer.channel))
         : undefined;
     const busy = analysisState.status === 'analyzing';
 
@@ -112,6 +115,12 @@ export default function ModelExplorer({ model, title, description, renderInput }
                     </Link>
                     <h1 className="bg-gradient-to-r from-white to-white/60 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">{title}</h1>
                     <p className="max-w-3xl text-base text-gray-400">{description}</p>
+                    {liteMode && model === 'mnist' && (archLoading || busy || archError || analysisState.error) && (
+                        <p role="status" className="max-w-2xl text-sm text-cyan-200">
+                            The free MNIST server may take about a minute to wake up. If loading fails, retry after a minute or{' '}
+                            <Link className="underline" href="/models/voxelstack">explore the VGG16 demo now</Link>.
+                        </p>
+                    )}
                 </header>
 
                 <div className="grid gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">

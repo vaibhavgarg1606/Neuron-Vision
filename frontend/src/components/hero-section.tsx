@@ -6,6 +6,7 @@ import { ScanEye } from "lucide-react";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { Button } from "@/components/ui/button";
 import { WebGLGuard } from "@/components/ui/webgl-guard";
+import { liteMode } from "@/lib/api/demo";
 
 const DotShaderBackground = dynamic(
   () =>
@@ -43,7 +44,7 @@ export function HeroSection({ stats }: HeroSectionProps) {
             See how neural networks process an input
           </h1>
           <p className="mt-6 text-lg text-white/75 sm:text-xl">
-            Draw a digit or upload an image, then explore a model&apos;s real architecture, feature maps and explanations, layer by layer.
+            {liteMode ? "Draw a digit for live MNIST inference or explore recorded VGG16 examples." : "Draw a digit or upload an image."} Explore real architecture, feature maps and explanations, layer by layer.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Button asChild size="lg" className="pointer-events-auto rounded-full border border-cyan-300/40 bg-cyan-400/15 text-cyan-100 hover:bg-cyan-400/25">

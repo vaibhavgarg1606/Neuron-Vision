@@ -5,7 +5,6 @@ import os
 from typing import List
 
 import torch
-import torchvision.models as models
 
 from ..ml_models import SmallMNISTCNN
 from .config import imagenet_labels_path, mnist_weights_path
@@ -27,6 +26,7 @@ def load_mnist_model(device: torch.device) -> SmallMNISTCNN:
 
 def load_pretrained_imagenet_model(architecture: str, device: torch.device) -> torch.nn.Module:
     """Build a pretrained torchvision classifier (downloads weights on first use)."""
+    import torchvision.models as models
     # `pretrained=True` is deprecated but kept: it selects the same weights and keeps behaviour unchanged.
     if architecture == 'vgg16':
         model = models.vgg16(pretrained=True)
@@ -41,6 +41,7 @@ def load_pretrained_imagenet_model(architecture: str, device: torch.device) -> t
 
 def build_untrained_model(architecture: str) -> torch.nn.Module:
     """Weightless torchvision model on the meta device: real module structure, no memory, no download."""
+    import torchvision.models as models
     builders = {'vgg16': models.vgg16, 'resnet50': models.resnet50}
     with torch.device('meta'):
         return builders[architecture](weights=None)

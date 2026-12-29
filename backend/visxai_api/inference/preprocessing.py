@@ -1,14 +1,17 @@
 import base64
 import io
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 
 import numpy as np
 import torch
-import torchvision.transforms as transforms
 from PIL import Image
 
+if TYPE_CHECKING:
+    import torchvision.transforms as transforms
 
-def build_imagenet_transform() -> transforms.Compose:
+
+def build_imagenet_transform() -> 'transforms.Compose':
+    import torchvision.transforms as transforms
     return transforms.Compose([
         transforms.Resize(256),
         transforms.CenterCrop(224),
@@ -35,7 +38,7 @@ def decode_image_payload(image_data: str) -> Image.Image:
     return decode_base64_image(strip_data_url_prefix(image_data))
 
 
-def image_to_imagenet_tensor(image: Image.Image, transform: transforms.Compose, device: torch.device) -> torch.Tensor:
+def image_to_imagenet_tensor(image: Image.Image, transform: 'transforms.Compose', device: torch.device) -> torch.Tensor:
     """Returns a [1, 3, 224, 224] tensor."""
     return transform(image).unsqueeze(0).to(device)
 

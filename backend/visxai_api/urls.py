@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import path
 from .api.analysis_views import (
     AnalysisCollectionView,
@@ -11,12 +12,8 @@ from .api.analysis_views import (
     ModelArchitectureView,
     OcclusionInsightView,
 )
-from .api.views import UnifiedModelView
 
 urlpatterns = [
-    # Legacy unified model endpoint (JSON; Base64 feature maps in responses)
-    path('models/<str:model_name>/<str:action>/', UnifiedModelView.as_view(), name='unified_model_view'),
-
     # Lazy analysis API
     path('v1/analyses/', AnalysisCollectionView.as_view(), name='analysis-collection'),
     path('v1/analyses/<str:analysis_id>/', AnalysisDetailView.as_view(), name='analysis-detail'),
@@ -33,3 +30,7 @@ urlpatterns = [
     path('v1/analyses/<str:analysis_id>/insights/gradcam/', GradcamInsightView.as_view(), name='insights-gradcam'),
     path('v1/analyses/<str:analysis_id>/layers/<str:layer_id>/insights/', LayerInsightsView.as_view(), name='layer-insights'),
 ]
+
+if settings.DEPLOYMENT_MODE == 'full':
+    from .api.views import UnifiedModelView
+    urlpatterns.append(path('models/<str:model_name>/<str:action>/', UnifiedModelView.as_view(), name='unified_model_view'))

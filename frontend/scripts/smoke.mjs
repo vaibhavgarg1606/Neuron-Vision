@@ -76,16 +76,43 @@ try {
   await page.getByTestId("architecture-2d").waitFor();
   console.log("Navigation, drawing, MNIST, maps, insights and view switching passed.");
 
+  const lite = process.env.NEXT_PUBLIC_DEPLOYMENT_MODE === "lite";
+  if (lite) {
+    await page.route("**/backend/**", route => {
+      errors.push("Static VGG16 unexpectedly contacted Django");
+      return route.abort();
+    });
+  }
   await page.goto("/models/voxelstack");
   await page.getByTestId("architecture-2d").waitFor();
   await checkLayout(page);
   const upload = page.locator('input[type="file"]');
-  await upload.setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("test") });
-  await page.getByText("Please select an image file").waitFor();
-  await upload.setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: await page.screenshot() });
-  await page.getByAltText("Preview").evaluate(img => img.decode());
-  await checkPrediction(page);
-  console.log("Upload validation, VGG16, maps and insights passed.");
+  if (lite) {
+    assert.equal(await upload.count(), 0);
+    for (const [sample, label] of [["Analog clock", "analog clock"], ["Basketball", "gong"]]) {
+      await page.getByRole("button", { name: sample }).click();
+      await page.getByTestId("prediction").getByText(label, { exact: true }).waitFor();
+      await page.getByAltText("Feature map 0", { exact: true }).evaluate(img => img.decode());
+      await page.getByRole("tab", { name: "Insights" }).click();
+      await page.getByLabel(`Grad-CAM for ${label}`).waitFor();
+      await page.getByTestId("progression").waitFor();
+      await checkLayout(page);
+      if (sample === "Basketball") {
+        await page.getByLabel("Explain class").selectOption("430");
+        await page.getByLabel("Grad-CAM for basketball").waitFor();
+      }
+      await page.getByTestId("channel-ranking").getByRole("button").first().click();
+      await page.getByTestId("channel-preview").locator("img").evaluate(img => img.decode());
+    }
+    console.log("Both static VGG16 examples, maps, ranking and Grad-CAM passed without Django.");
+  } else {
+    await upload.setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("test") });
+    await page.getByText("Please select an image file").waitFor();
+    await upload.setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: await page.screenshot() });
+    await page.getByAltText("Preview").evaluate(img => img.decode());
+    await checkPrediction(page);
+    console.log("Upload validation, VGG16, maps and insights passed.");
+  }
 } finally {
   await browser.close();
 }
