@@ -10,9 +10,8 @@ export default function HyperSectorExperience() {
     const points = useMemo<Point[]>(() => {
         return Array.from({ length: 26 }).map((_, idx) => {
             const label = idx % 2 ? 1 : -1;
-            const baseX = label === 1 ? Math.random() * 30 + 60 : Math.random() * 30 + 10;
-            const baseY =
-                label === 1 ? Math.random() * 25 + 55 : Math.random() * 25 + 15;
+            const baseX = (label === 1 ? 60 : 10) + (idx * 17) % 31;
+            const baseY = (label === 1 ? 55 : 15) + (idx * 11) % 25;
             const margin = Math.abs(baseX - baseY) / 50;
             return {
                 x: baseX,

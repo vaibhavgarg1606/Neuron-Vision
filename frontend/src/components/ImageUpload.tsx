@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Upload, X } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { MAX_UPLOAD_LABEL, validateImageFile } from '@/lib/upload-limits';
 
@@ -13,6 +14,7 @@ interface ImageUploadProps {
 export default function ImageUpload({ onImageSelect, className }: ImageUploadProps) {
     const [preview, setPreview] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // The preview is an object URL (no Base64); revoke it when replaced or on unmount.
@@ -25,10 +27,12 @@ export default function ImageUpload({ onImageSelect, className }: ImageUploadPro
     const handleFile = (file: File) => {
         const problem = validateImageFile(file);
         if (problem) {
-            alert(problem);
+            setError(problem);
+            if (fileInputRef.current) fileInputRef.current.value = '';
             return;
         }
 
+        setError(null);
         setPreview(URL.createObjectURL(file));
         onImageSelect(file);
     };
@@ -67,26 +71,31 @@ export default function ImageUpload({ onImageSelect, className }: ImageUploadPro
         <div className={cn("relative", className)}>
             {preview ? (
                 <div className="relative rounded-xl overflow-hidden border border-white/10 bg-black/50">
-                    <img
+                    <Image
+                        unoptimized
+                        width={320}
+                        height={320}
                         src={preview}
                         alt="Preview"
-                        className="w-full h-full object-contain"
+                        className="h-auto w-full max-h-80 object-contain"
                     />
                     <button
                         onClick={clearImage}
+                        aria-label="Remove image"
                         className="absolute top-2 right-2 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
                     >
                         <X className="w-4 h-4" />
                     </button>
                 </div>
             ) : (
-                <div
+                <button
+                    type="button"
                     onDrop={handleDrop}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onClick={() => fileInputRef.current?.click()}
                     className={cn(
-                        "flex-1 rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center gap-3 p-6",
+                        "w-full rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center gap-3 p-6",
                         isDragging
                             ? "border-cyan-400 bg-cyan-400/10"
                             : "border-white/10 hover:border-white/20 bg-white/5"
@@ -99,8 +108,9 @@ export default function ImageUpload({ onImageSelect, className }: ImageUploadPro
                         <p className="text-sm text-white mb-1">Drop image here or click to upload</p>
                         <p className="text-xs text-gray-500">PNG, JPG up to {MAX_UPLOAD_LABEL}</p>
                     </div>
-                </div>
+                </button>
             )}
+            {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
             <input
                 ref={fileInputRef}
                 type="file"

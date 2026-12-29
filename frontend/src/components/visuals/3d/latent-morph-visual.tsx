@@ -13,13 +13,13 @@ export function LatentMorphVisual({ morphProgress }: LatentMorphVisualProps) {
     const pointsRef = useRef<THREE.Points>(null);
     const count = 2000;
 
-    // Generate random points in a sphere
+    // Golden-angle distribution keeps the point cloud stable across renders.
     const positions = useMemo(() => {
         const pos = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
-            const theta = THREE.MathUtils.randFloatSpread(360);
-            const phi = THREE.MathUtils.randFloatSpread(360);
-            const r = 4 + Math.random() * 2; // Radius between 4 and 6
+            const theta = Math.acos(1 - 2 * (i + 0.5) / count);
+            const phi = i * Math.PI * (3 - Math.sqrt(5));
+            const r = 5 + Math.sin(i * 13);
 
             pos[i * 3] = r * Math.sin(theta) * Math.cos(phi);
             pos[i * 3 + 1] = r * Math.sin(theta) * Math.sin(phi);

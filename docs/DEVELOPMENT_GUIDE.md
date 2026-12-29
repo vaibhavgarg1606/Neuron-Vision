@@ -50,7 +50,8 @@ npm install
 npm run dev          # http://localhost:3000 (CORS only allows this origin)
 npm test             # Vitest (unit tests)
 npm run lint
-npm run build        # currently FAILS: pre-existing type errors, see KNOWN_ISSUES.md
+npm run build
+npm run test:e2e     # requires both servers and Chromium; see README
 ```
 
 The API base URL comes from `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` (default `/backend`, proxied to `BACKEND_URL`); see the root README.

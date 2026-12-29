@@ -8,9 +8,9 @@ export default function SelectionPage() {
   const router = useRouter();
 
   return (
-    <div className="relative min-h-screen bg-[#030303] text-white">
+    <main className="relative min-h-screen bg-background text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-white/10 to-transparent blur-3xl" />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-24 pb-6 space-y-8">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-6 space-y-8">
         <button
           onClick={() => router.push("/demo")}
           className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition hover:text-white"
@@ -34,7 +34,7 @@ export default function SelectionPage() {
       <div className="relative z-10 pb-24">
         <ModelHub variant="page" />
       </div>
-    </div>
+    </main>
   );
 }
 

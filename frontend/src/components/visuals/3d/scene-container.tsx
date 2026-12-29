@@ -2,7 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
-import { View } from "@react-three/drei";
+import { WebGLGuard } from "@/components/ui/webgl-guard";
 
 interface SceneContainerProps {
     children: React.ReactNode;
@@ -11,7 +11,8 @@ interface SceneContainerProps {
 
 export function SceneContainer({ children, className }: SceneContainerProps) {
     return (
-        <div className={className}>
+        <div className={className ?? "h-full"}>
+            <WebGLGuard>
             <Canvas
                 dpr={[1, 2]}
                 gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -22,6 +23,7 @@ export function SceneContainer({ children, className }: SceneContainerProps) {
                     {children}
                 </Suspense>
             </Canvas>
+            </WebGLGuard>
         </div>
     );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { SceneContainer } from "@/components/visuals/3d/scene-container";
 import { Layers3, Activity } from "lucide-react";

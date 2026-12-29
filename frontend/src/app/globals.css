@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --background: #050505;
   --foreground: #f7f7f7;
+}
+
+.screen-notice {
+  display: none;
+}
+
+@media (width < 320px) {
+  .app-shell { display: none; }
+  .screen-notice { display: block; overflow-wrap: anywhere; }
 }
 
 @theme inline {

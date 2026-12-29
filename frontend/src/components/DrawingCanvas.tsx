@@ -57,7 +57,18 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
         return pixels;
     };
 
-    const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
+    const position = (e: React.PointerEvent<HTMLCanvasElement>) => {
+        const canvas = e.currentTarget;
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (e.clientX - rect.left) * canvas.width / rect.width,
+            y: (e.clientY - rect.top) * canvas.height / rect.height,
+        };
+    };
+
+    const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
         setIsDrawing(true);
 
         const canvas = canvasRef.current;
@@ -65,26 +76,15 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const rect = canvas.getBoundingClientRect();
-        let x, y;
+        const { x, y } = position(e);
 
-        if ('touches' in e) {
-            x = e.touches[0].clientX - rect.left;
-            y = e.touches[0].clientY - rect.top;
-        } else {
-            x = (e as React.MouseEvent).clientX - rect.left;
-            y = (e as React.MouseEvent).clientY - rect.top;
-        }
-
+        // A zero-length stroke does not reliably paint a tap.
+        ctx.beginPath();
+        ctx.fillStyle = tool === 'pencil' ? 'white' : 'black';
+        ctx.arc(x, y, tool === 'pencil' ? 10 : 15, 0, 2 * Math.PI);
+        ctx.fill();
         ctx.beginPath();
         ctx.moveTo(x, y);
-
-        // Draw a single dot in case it's just a click
-        ctx.lineWidth = tool === 'pencil' ? 20 : 30;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = tool === 'pencil' ? 'white' : 'black';
-        ctx.lineTo(x, y);
-        ctx.stroke();
     };
 
     const stopDrawing = () => {
@@ -99,8 +99,8 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
         onDraw(pixels);
     };
 
-    const draw = (e: React.MouseEvent | React.TouchEvent) => {
-        if (!isDrawing) return;
+    const draw = (e: React.PointerEvent<HTMLCanvasElement>) => {
+        if (!isDrawing || !e.isPrimary) return;
 
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -108,16 +108,7 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const rect = canvas.getBoundingClientRect();
-        let x, y;
-
-        if ('touches' in e) {
-            x = e.touches[0].clientX - rect.left;
-            y = e.touches[0].clientY - rect.top;
-        } else {
-            x = (e as React.MouseEvent).clientX - rect.left;
-            y = (e as React.MouseEvent).clientY - rect.top;
-        }
+        const { x, y } = position(e);
 
         ctx.lineWidth = tool === 'pencil' ? 20 : 30;
         ctx.lineCap = 'round';
@@ -152,13 +143,10 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
                     width={280}
                     height={280}
                     className="w-full h-full touch-none cursor-crosshair"
-                    onMouseDown={startDrawing}
-                    onMouseUp={stopDrawing}
-                    onMouseLeave={stopDrawing}
-                    onMouseMove={draw}
-                    onTouchStart={startDrawing}
-                    onTouchEnd={stopDrawing}
-                    onTouchMove={draw}
+                    aria-label="Draw a digit"
+                    onPointerDown={startDrawing}
+                    onLostPointerCapture={(e) => { if (e.isPrimary) stopDrawing(); }}
+                    onPointerMove={draw}
                 />
             </div>
 
@@ -166,6 +154,8 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
                 <div className="flex gap-2">
                     <button
                         onClick={() => setTool('pencil')}
+                        aria-label="Pencil"
+                        aria-pressed={tool === 'pencil'}
                         className={cn(
                             "p-2 rounded-lg transition-colors",
                             tool === 'pencil' ? "bg-white text-black" : "bg-white/5 text-gray-400 hover:text-white"
@@ -175,6 +165,8 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
                     </button>
                     <button
                         onClick={() => setTool('eraser')}
+                        aria-label="Eraser"
+                        aria-pressed={tool === 'eraser'}
                         className={cn(
                             "p-2 rounded-lg transition-colors",
                             tool === 'eraser' ? "bg-white text-black" : "bg-white/5 text-gray-400 hover:text-white"
@@ -185,6 +177,7 @@ export default function DrawingCanvas({ onDraw }: DrawingCanvasProps) {
                 </div>
                 <button
                     onClick={clearCanvas}
+                    aria-label="Clear drawing"
                     className="p-2 rounded-lg bg-white/5 text-gray-400 hover:text-white hover:bg-red-500/20 hover:text-red-400 transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />

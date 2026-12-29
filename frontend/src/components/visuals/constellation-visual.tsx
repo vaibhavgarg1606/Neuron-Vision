@@ -7,8 +7,8 @@ export function ConstellationVisual() {
                         key={idx}
                         className="absolute h-1.5 w-1.5 rounded-full bg-white/70"
                         style={{
-                            left: `${Math.random() * 100}%`,
-                            top: `${Math.random() * 100}%`,
+                            left: `${5 + (idx * 37) % 91}%`,
+                            top: `${5 + (idx * 53) % 89}%`,
                         }}
                     />
                 ))}

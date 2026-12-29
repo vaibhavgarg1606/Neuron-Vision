@@ -18,12 +18,13 @@ export function Navbar() {
         <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center p-4">
             <div className="glass-panel flex items-center gap-1 rounded-full border border-white/10 px-2 py-2 shadow-2xl backdrop-blur-xl">
                 {navItems.map((item) => {
-                    const isActive = pathname.startsWith(item.href);
+                    const isActive = pathname === item.href || (item.href === "/selection" && pathname.startsWith("/models/"));
                     const Icon = item.icon;
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={isActive ? "page" : undefined}
                             className={cn(
                                 "relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
                                 isActive ? "text-white" : "text-white/60 hover:text-white"

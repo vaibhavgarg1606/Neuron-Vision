@@ -8,8 +8,8 @@ Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [API_REFERENCE.md](API_REFERENCE.
 
 | # | Issue | Status |
 |---|---|---|
-| 1 | **`npm run build` fails.** Four TypeScript errors: `app/models/[slug]/page.tsx:30` (no `mnist` key in the registry), `app/models/mnist/page.tsx` (`noiseLevel` not in `SceneProps`), `components/voxelstack/VoxelStackScene.tsx` (`viewMode` not in `SceneProps`), `components/ui/card.tsx` (props type). The build compiles successfully and stops at the type check. `next dev` and the tests are unaffected. | Pre-existing, **not fixed** (fixing needs product decisions, e.g. what `/models/mnist` should render in the `[slug]` route) |
-| 2 | ESLint: 38 problems (12 errors, 26 warnings), mostly `no-explicit-any`, unused imports, `<img>` warnings | Pre-existing (was 41 / 15 errors; reduced by the shared typings) |
+| 1 | Production build and type checking | Fixed; MNIST has its own static route and Card uses GlassPanel props |
+| 2 | ESLint errors and warnings | Fixed |
 | 3 | `npm audit`: 16 findings (1 critical in `next`, high in `sharp`, `postcss`, `minimatch`, ...) | Pre-existing (production and transitive dependencies; the added `vitest` dev dependency is not the source). Not addressed |
 | 4 | `three` 0.160 with `@types/three` 0.181 | Pre-existing |
 | 5 | `torchvision` `pretrained=True` and `Image.fromarray(..., mode=...)` are deprecated (the latter is removed in Pillow 13) | Pre-existing |
@@ -80,8 +80,8 @@ Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [API_REFERENCE.md](API_REFERENCE.
 | 41 | `requestGradcam` (legacy Grad-CAM client) is no longer used by the UI; Insights use the v1 Grad-CAM endpoint | Unused, kept |
 | 42 | three.js textures are still not disposed explicitly; `/api/images` route is unused | Open |
 | 43 | Occlusion and Grad-CAM are sensitivity/attribution estimates, not causal proof; Grad-CAM is limited to the top-5 classes and conv layers | By design |
-| 44 | No browser/E2E tests are committed (DOM interaction was verified manually; committed tests are Vitest static-render and backend API tests) | Open |
-| 45 | `next build` still fails type checking at `models/[slug]/page.tsx:30` (missing `mnist` entry), plus 1 other tsc error in `ui/card.tsx` | Pre-existing |
+| 44 | Browser coverage for live inference and responsive layouts | Added `npm run test:e2e` |
+| 45 | `next build` type errors in dynamic model routing and Card | Fixed; see #1 |
 
 ## 8. Test coverage notes
 

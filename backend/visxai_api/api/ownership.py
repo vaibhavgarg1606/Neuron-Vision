@@ -31,7 +31,7 @@ def set_owner_cookie(response: Any, owner_id: str) -> None:
         owner_id,
         max_age=_COOKIE_MAX_AGE_SECONDS,
         httponly=True,
-        samesite="None",
+        samesite="Lax",
         secure=not settings.DEBUG,
         path=config.owner_cookie_path(),
     )

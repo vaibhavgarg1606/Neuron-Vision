@@ -3,11 +3,12 @@
 import { useState, useMemo } from "react";
 import { GlassPanel } from "@/components/ui/glass-panel";
 
+const targetTokens = ["The", "red", "car", "crosses", "the", "bridge"];
+
 export default function TransFlowExperience() {
     const [source, setSource] = useState("La voiture rouge traverse le pont.");
     const [decoderStep, setDecoderStep] = useState(0);
-    const sourceTokens = source.split(" ").filter(Boolean);
-    const targetTokens = ["The", "red", "car", "crosses", "the", "bridge"];
+    const sourceTokens = useMemo(() => source.split(" ").filter(Boolean), [source]);
 
     const alignment = useMemo(() => {
         return targetTokens.map((_, rowIdx) =>
@@ -32,7 +33,7 @@ export default function TransFlowExperience() {
                         then feeds the decoder.
                     </p>
                 </div>
-                <GlassPanel className="grid gap-6 p-6 lg:grid-cols-3">
+                <GlassPanel className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-3">
                     <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
                         <p className="text-sm text-white/60">Input language</p>
                         <textarea

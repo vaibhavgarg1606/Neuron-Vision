@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ScanEye } from "lucide-react";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { Button } from "@/components/ui/button";
+import { WebGLGuard } from "@/components/ui/webgl-guard";
 
 const DotShaderBackground = dynamic(
   () =>
@@ -27,7 +28,7 @@ export function HeroSection({ stats }: HeroSectionProps) {
   return (
     <section className="relative isolate flex min-h-[85vh] items-center justify-center overflow-hidden px-4 py-24 sm:px-6">
       <div className="absolute inset-0">
-        <DotShaderBackground />
+        <WebGLGuard decorative><DotShaderBackground /></WebGLGuard>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/65 to-[#050505]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_50%)]" />
       </div>
@@ -45,16 +46,12 @@ export function HeroSection({ stats }: HeroSectionProps) {
             Draw a digit or upload an image, then explore a model&apos;s real architecture, feature maps and explanations, layer by layer.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Link href="/selection" className="pointer-events-auto">
-              <Button size="lg" className="rounded-full border-cyan-300/40 bg-cyan-400/15 hover:bg-cyan-400/25">
-                Explore models
-              </Button>
-            </Link>
-            <Link href="/models/mnist" className="pointer-events-auto">
-              <Button variant="ghost" size="lg" className="rounded-full border border-white/20 bg-white/5 hover:bg-white/15 hover:border-white/40">
-                Try MNIST
-              </Button>
-            </Link>
+            <Button asChild size="lg" className="pointer-events-auto rounded-full border border-cyan-300/40 bg-cyan-400/15 text-cyan-100 hover:bg-cyan-400/25">
+              <Link href="/selection">Explore models</Link>
+            </Button>
+            <Button asChild variant="ghost" size="lg" className="pointer-events-auto rounded-full border border-white/20 bg-white/5 hover:bg-white/15 hover:border-white/40">
+              <Link href="/models/mnist">Try MNIST</Link>
+            </Button>
           </div>
         </GlassPanel>
 

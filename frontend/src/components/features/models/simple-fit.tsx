@@ -14,7 +14,7 @@ export default function SimpleFitExperience() {
     );
     const [outlierOffset, setOutlierOffset] = useState(18);
 
-    const points = [...basePoints, { x: 11, y: outlierOffset }];
+    const points = useMemo(() => [...basePoints, { x: 11, y: outlierOffset }], [basePoints, outlierOffset]);
 
     const { slope, intercept } = useMemo(() => {
         const n = points.length;

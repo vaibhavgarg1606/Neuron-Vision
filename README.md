@@ -68,7 +68,21 @@ python manage.py test visxai_api
 
 # Frontend unit tests, from frontend/:
 npm test
+npm run lint
+npm run build
+
+# Browser tests: run Django and npm start in separate terminals first.
+npx playwright install chromium
+npm run test:e2e
 ```
+
+The browser suite defaults to `http://localhost:3000`. Set `E2E_BASE_URL` for a different local port or `E2E_CHANNEL=chrome` to use installed Chrome instead of downloading Chromium. It runs real predictions; VGG16 downloads weights on first use. Use a local test instance, not a production service.
+
+## Production checklist
+
+- Build with the intended `BACKEND_URL` and `NEXT_PUBLIC_API_BASE_URL=/backend`. Use the same-site proxy for the `SameSite=Lax` analysis cookie.
+- Use a production WSGI/ASGI server, `DJANGO_DEBUG=False`, a private `DJANGO_SECRET_KEY`, and explicit allowed hosts. Serve HTTPS, redirect HTTP and configure HSTS at the public proxy after confirming HTTPS works. Run `python manage.py check --deploy` and verify proxy-managed settings separately.
+- Preload model weights, set upload and inference rate limits at the proxy, and keep analyses on one process until a shared store is configured. Test HTTPS cookie persistence and inference on staging before release.
 
 **Proxy vs direct.** The mode is decided by `frontend/.env.local`:
 

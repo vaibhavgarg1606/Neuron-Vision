@@ -42,7 +42,7 @@ export default function LayerFeaturesPanel({
             </div>
 
             {selectedChannel !== null && previewSrc && (
-                <div className="flex gap-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.04] p-3" data-testid="channel-preview">
+                <div className="flex flex-col gap-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.04] p-3 sm:flex-row" data-testid="channel-preview">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={previewSrc}

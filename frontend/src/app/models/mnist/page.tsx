@@ -9,7 +9,7 @@ function DrawInput({ analyze, busy }: { analyze: (pixels: number[]) => void; bus
     const [pixels, setPixels] = useState<number[] | null>(null);
     return (
         <div className="space-y-4">
-            <DrawingCanvas onDraw={setPixels} />
+            <DrawingCanvas onDraw={(values) => setPixels(values.some(Boolean) ? values : null)} />
             <button
                 onClick={() => pixels && analyze(pixels)}
                 disabled={busy || !pixels}

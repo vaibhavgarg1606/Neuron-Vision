@@ -6,8 +6,8 @@ export function DataPlaneVisual() {
                     key={idx}
                     className="absolute h-2 w-2 rounded-full bg-white"
                     style={{
-                        left: `${10 + idx * 10 + Math.random() * 8}%`,
-                        top: `${20 + Math.random() * 50}%`,
+                        left: `${10 + idx * 10 + (idx * 5) % 8}%`,
+                        top: `${20 + (idx * 31) % 50}%`,
                     }}
                 />
             ))}

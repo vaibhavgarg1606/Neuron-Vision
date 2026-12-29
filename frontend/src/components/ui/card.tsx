@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 import { GlassPanel } from "./glass-panel";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+interface CardProps extends React.ComponentPropsWithoutRef<typeof GlassPanel> {
     hoverEffect?: boolean;
 }
 

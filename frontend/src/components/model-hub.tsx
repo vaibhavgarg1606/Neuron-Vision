@@ -67,7 +67,8 @@ export function ModelHub({
   const scrollByAmount = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    const amount = direction === "left" ? -320 : 320;
+    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 24;
+    const amount = direction === "left" ? -step : step;
     el.scrollBy({ left: amount, behavior: "smooth" });
     setTimeout(updateScrollButtons, 300);
   };
@@ -160,7 +161,7 @@ export function ModelHub({
             {canScrollLeft && (
               <button
                 onClick={() => scrollByAmount("left")}
-                className="absolute left-0 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
+                className="absolute left-0 top-16 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
                 aria-label="Scroll left"
               >
                 ‹
@@ -169,7 +170,7 @@ export function ModelHub({
             {canScrollRight && (
               <button
                 onClick={() => scrollByAmount("right")}
-                className="absolute right-0 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
+                className="absolute right-0 top-16 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
                 aria-label="Scroll right"
               >
                 ›
@@ -191,7 +192,7 @@ export function ModelHub({
                   return (
                 <Card
                   key={model.name}
-                      className="group relative flex-none basis-[85%] overflow-hidden bg-gradient-to-b from-white/5 to-white/0 sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]"
+                      className="group relative flex-none basis-full wrap-anywhere bg-gradient-to-b from-white/5 to-white/0 p-4 sm:basis-[calc((100%-1.5rem)/2)] sm:p-6 lg:basis-[calc((100%-3rem)/3)]"
                 >
                   <div className="mb-4 h-24 rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent transition duration-500 group-hover:rotate-1 group-hover:scale-105">
                     {model.slug === "voxelstack" && <CubeVisual />}
@@ -205,7 +206,7 @@ export function ModelHub({
                     {model.name === "SimpleFit" && <DataPlaneVisual />}
                     {model.name === "GridWalker" && <CompassVisual />}
                   </div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs uppercase tracking-[0.3em] text-white/45">
                     {model.type}
                   </p>

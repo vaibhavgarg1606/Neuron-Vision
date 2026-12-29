@@ -3,7 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Activity, ArrowLeft, Atom, Layers3, Network, Sparkles } from "lucide-react";
+import { ArrowLeft, Atom, Network, Sparkles } from "lucide-react";
 import { modelLookup, type ModelSlug } from "@/data/model-catalog";
 import { GlassPanel } from "@/components/ui/glass-panel";
 
@@ -27,7 +27,7 @@ type PageProps = {
 };
 
 
-const experienceRegistry: Record<ModelSlug, () => React.ReactNode> = {
+const experienceRegistry: Record<Exclude<ModelSlug, "mnist">, () => React.ReactNode> = {
   voxelstack: VoxelStackExperience,
   latentmorph: LatentMorphExperience,
   patchflow: PatchFlowExperience,
@@ -49,7 +49,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   const slug = resolved.slug as ModelSlug;
   const meta = modelLookup[slug];
 
-  if (!meta) {
+  if (!meta || slug === "mnist") {
     notFound();
   }
 
@@ -60,7 +60,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#050505] px-4 pb-20 pt-10 text-white">
+    <div className="min-h-screen wrap-anywhere bg-background px-4 pb-20 pt-10 text-white">
       <div className="mx-auto max-w-6xl space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link

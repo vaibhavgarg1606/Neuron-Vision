@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   Canvas,
   ThreeEvent,
@@ -130,19 +130,18 @@ function Scene() {
   });
 
   const dotMaterial = useMemo(() => new DotMaterial(), []);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   useEffect(() => {
-    dotMaterial.uniforms.dotColor.value.setHex(
-      themeColors.dotColor.replace("#", "0x")
-    );
-    dotMaterial.uniforms.bgColor.value.setHex(
-      themeColors.bgColor.replace("#", "0x")
-    );
-    dotMaterial.uniforms.dotOpacity.value = themeColors.dotOpacity;
-  }, [themeColors, dotMaterial]);
+    const material = materialRef.current;
+    if (!material) return;
+    material.uniforms.dotColor.value.set(themeColors.dotColor);
+    material.uniforms.bgColor.value.set(themeColors.bgColor);
+    material.uniforms.dotOpacity.value = themeColors.dotOpacity;
+  }, [themeColors]);
 
   useFrame((state) => {
-    dotMaterial.uniforms.time.value = state.clock.elapsedTime;
+    if (materialRef.current) materialRef.current.uniforms.time.value = state.clock.elapsedTime;
   });
 
   const handlePointerMove = (event: ThreeEvent<PointerEvent>) => {
@@ -155,6 +154,7 @@ function Scene() {
     <mesh scale={[scale, scale, 1]} onPointerMove={handlePointerMove}>
       <planeGeometry args={[2, 2]} />
       <primitive
+        ref={materialRef}
         object={dotMaterial}
         resolution={[size.width * viewport.dpr, size.height * viewport.dpr]}
         rotation={rotation}

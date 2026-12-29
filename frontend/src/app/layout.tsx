@@ -25,9 +25,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-[#050505] text-white antialiased selection:bg-white/20">
-        <Navbar />
-        <main className="pt-20">{children}</main>
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased selection:bg-cyan-400/20`}>
+        <div className="app-shell pt-20">
+          <Navbar />
+          {children}
+        </div>
+        <p role="alert" className="screen-notice p-4 text-center">
+          Please widen the window to at least 320 pixels or rotate your device to use NeuroVision.
+        </p>
       </body>
     </html>
   );

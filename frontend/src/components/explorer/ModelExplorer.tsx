@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { WebGLGuard } from '@/components/ui/webgl-guard';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -101,7 +102,7 @@ export default function ModelExplorer({ model, title, description, renderInput }
     const busy = analysisState.status === 'analyzing';
 
     return (
-        <main className="min-h-screen bg-[#050608] pb-20 pt-24 text-white selection:bg-cyan-400/20">
+        <main className="min-h-screen bg-background pb-20 pt-8 text-white">
             <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.08),transparent_55%)]" />
             <div className="relative mx-auto max-w-[1500px] space-y-8 px-4 sm:px-6">
                 <header className="space-y-3">
@@ -114,7 +115,7 @@ export default function ModelExplorer({ model, title, description, renderInput }
                 </header>
 
                 <div className="grid gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6">
                         <Panel className="space-y-4">
                             <h2 className="text-sm font-medium text-gray-300">Input</h2>
                             {renderInput({
@@ -156,12 +157,14 @@ export default function ModelExplorer({ model, title, description, renderInput }
                                 <ArchitectureView2D architecture={architecture} selectedLayerId={explorer.layerId} onSelect={selectLayer} />
                             ) : (
                                 <div className="h-[26rem] overflow-hidden rounded-2xl border border-white/5 bg-black/40">
-                                    <ArchitectureView3D
-                                        architecture={architecture}
-                                        layerStates={analysisState.layers}
-                                        selectedLayerId={explorer.layerId}
-                                        onSelect={selectLayer}
-                                    />
+                                    <WebGLGuard>
+                                        <ArchitectureView3D
+                                            architecture={architecture}
+                                            layerStates={analysisState.layers}
+                                            selectedLayerId={explorer.layerId}
+                                            onSelect={selectLayer}
+                                        />
+                                    </WebGLGuard>
                                 </div>
                             )}
                         </Panel>
