@@ -1,0 +1,14 @@
+{
+  "panda": { "label": "Giant panda", "photo": "1564349683136-77e08dba1ef7" },
+  "fox": { "label": "Red fox", "photo": "1474511320723-9a56873867b5" },
+  "tiger": { "label": "Tiger", "photo": "1561731216-c3a4d99437d5" },
+  "lion": { "label": "Lion", "photo": "1562569633-622303bafef5" },
+  "monkey": { "label": "Macaque", "photo": "1540573133985-87b6da6d54a9" },
+  "elephant": { "label": "Elephant", "photo": "1549366021-9f761d450615" },
+  "cat": { "label": "Tabby cat", "photo": "1518791841217-8f162f1e1131" },
+  "siamese": { "label": "Siamese cat", "photo": "1472491235688-bdc81a63246e" },
+  "bird": { "label": "Kingfisher", "photo": "1444464666168-49d633b86797" },
+  "valley": { "label": "Valley", "photo": "1473448912268-2022ce9509d8" },
+  "car": { "label": "Sports car", "photo": "1503376780353-7e6692767b70" },
+  "pizza": { "label": "Pizza", "photo": "1513104890138-7c749659a591" }
+}

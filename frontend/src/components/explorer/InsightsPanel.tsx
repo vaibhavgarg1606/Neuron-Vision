@@ -169,12 +169,12 @@ export function ClassSelect({
     label, classes, value, onChange,
 }: { label: string; classes: ClassChoice[]; value: number; onChange: (classIdx: number) => void }) {
     return (
-        <label className="flex items-center gap-2 text-xs text-gray-400">
+        <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-gray-400">
             {label}
             <select
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
-                className="max-w-[12rem] rounded-lg border border-white/10 bg-[#0A0C10] px-2 py-1 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
+                className="min-w-0 max-w-[min(12rem,100%)] rounded-lg border border-white/10 bg-[#0A0C10] px-2 py-1 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
             >
                 {classes.map((c) => (
                     <option key={c.class_idx} value={c.class_idx}>{c.label} ({pct(c.score)})</option>

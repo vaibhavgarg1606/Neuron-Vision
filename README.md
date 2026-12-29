@@ -4,7 +4,7 @@ Next.js frontend (`frontend/`) and Django backend (`backend/`) for exploring CNN
 
 ## Portfolio deployment: Vercel + Render
 
-Use the **`vercel-deployment` branch on both services**. The free configuration serves live MNIST and two recorded VGG16 examples. It does not send images to Render. Full mode remains the default locally.
+Use the **`vercel-deployment` branch on both services**. The free configuration serves live MNIST and 12 recorded VGG16 photographs. It does not send images to Render. Full mode remains the default locally.
 
 1. Push this branch to GitHub: `git push -u origin vercel-deployment`.
 2. In [Render](https://dashboard.render.com/), select **New > Blueprint**, connect this repository and select `vercel-deployment` with the root [render.yaml](render.yaml). Confirm the single web service uses **Free** before applying. No database or disk is needed. Stop if asked to accept billing you do not want.
@@ -20,7 +20,7 @@ Use the **`vercel-deployment` branch on both services**. The free configuration 
 5. Set **Settings > Environments > Production > Branch Tracking** to `vercel-deployment` and deploy that branch to Production. If the initial import built `main`, do not share that build. Redeploy after changing variables. Keep the `/backend` proxy so the browser uses same-site cookies.
 6. Open the production URL in a private window. Draw a digit and verify prediction, maps and occlusion. Check Render's memory chart under load against the 512 MB free limit. After 15 minutes idle, the first request can take about a minute or require a retry. Restarts discard analyses. Use the VGG16 page as an immediate demo even while Render sleeps.
 
-**Recorded examples:** The [export command](backend/visxai_api/management/commands/export_vgg_demo.py) draws two original inputs and runs the full pretrained VGG16 model. To regenerate, run `python manage.py export_vgg_demo` from `backend` with full dependencies and `DEPLOYMENT_MODE=full`. Commit the generated `frontend/public/vgg-demo` assets. They include up to 16 maps per layer, extra ranked previews, statistics and final convolution Grad-CAM for the five leading predictions. The basketball misclassification is a real model result.
+**Recorded examples:** The [photo manifest](frontend/src/data/vgg-samples.json) lists the 12 source photos from [Unsplash](https://unsplash.com/license), available at `https://images.unsplash.com/photo-<photo-id>`. The gallery uses local 224px crops. To regenerate results from these crops, run `python manage.py export_vgg_demo` from `backend` with full dependencies and `DEPLOYMENT_MODE=full`. To import new square JPEGs, use `--photos <directory>` with filenames `<photo-id>.jpg`. Commit the generated `frontend/public/vgg-demo` assets. They include up to 16 maps per layer, extra ranked previews, statistics and final convolution Grad-CAM for the five leading predictions. Photo captions identify the subject; model predictions can differ.
 
 **Local lite test:** Set `DEPLOYMENT_MODE=lite` for Django and `NEXT_PUBLIC_DEPLOYMENT_MODE=lite` for Next.js before building. Use the local proxy values below. Run `npm run test:e2e` with `NEXT_PUBLIC_DEPLOYMENT_MODE=lite` in the test terminal too. The test blocks backend calls during the recorded demo. Use the full environment for the general unit suites and model export; `requirements-lite.txt` is the Render runtime only.
 

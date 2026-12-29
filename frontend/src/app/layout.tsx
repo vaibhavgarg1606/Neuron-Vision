@@ -25,8 +25,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased selection:bg-cyan-400/20`}>
-        <div className="app-shell pt-20">
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased selection:bg-white/25`}>
+        <div className="app-shell">
           <Navbar />
           {children}
         </div>

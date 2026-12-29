@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const baseURL = process.env.E2E_BASE_URL || "http://localhost:3000";
@@ -43,6 +44,8 @@ try {
   });
   await page.goto("/");
   await page.getByRole("link", { name: "Explore models" }).waitFor();
+  const gap = await page.evaluate(() => document.querySelector("h1").getBoundingClientRect().top - document.querySelector("nav").getBoundingClientRect().bottom);
+  assert.ok(gap >= 0 && gap <= 40, `Unexpected navigation gap: ${gap}px`);
   await checkLayout(page);
   await page.setViewportSize({ width: 280, height: 600 });
   await page.getByText(/Please widen/).waitFor();
@@ -89,22 +92,29 @@ try {
   const upload = page.locator('input[type="file"]');
   if (lite) {
     assert.equal(await upload.count(), 0);
-    for (const [sample, label] of [["Analog clock", "analog clock"], ["Basketball", "gong"]]) {
-      await page.getByRole("button", { name: sample }).click();
+    const samples = JSON.parse(readFileSync(new URL("../src/data/vgg-samples.json", import.meta.url), "utf8"));
+    assert.ok(Object.keys(samples).length >= 10);
+    for (const [id, sample] of Object.entries(samples)) {
+      const summary = JSON.parse(readFileSync(new URL(`../public/vgg-demo/${id}/summary.json`, import.meta.url), "utf8"));
+      const label = summary.prediction.top_class;
+      const button = page.getByRole("button", { name: sample.label, exact: true });
+      await button.locator("img").evaluate(img => img.decode());
+      await button.click();
       await page.getByTestId("prediction").getByText(label, { exact: true }).waitFor();
       await page.getByAltText("Feature map 0", { exact: true }).evaluate(img => img.decode());
       await page.getByRole("tab", { name: "Insights" }).click();
       await page.getByLabel(`Grad-CAM for ${label}`).waitFor();
       await page.getByTestId("progression").waitFor();
       await checkLayout(page);
-      if (sample === "Basketball") {
-        await page.getByLabel("Explain class").selectOption("430");
-        await page.getByLabel("Grad-CAM for basketball").waitFor();
+      if (id === "panda") {
+        const other = summary.prediction.probabilities[1];
+        await page.getByLabel("Explain class").selectOption(String(other.class_idx));
+        await page.getByLabel(`Grad-CAM for ${other.label}`).waitFor();
       }
       await page.getByTestId("channel-ranking").getByRole("button").first().click();
       await page.getByTestId("channel-preview").locator("img").evaluate(img => img.decode());
     }
-    console.log("Both static VGG16 examples, maps, ranking and Grad-CAM passed without Django.");
+    console.log(`${Object.keys(samples).length} VGG16 photos, maps, rankings and Grad-CAM passed without Django.`);
   } else {
     await upload.setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("test") });
     await page.getByText("Please select an image file").waitFor();

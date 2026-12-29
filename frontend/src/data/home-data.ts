@@ -2,21 +2,21 @@ import { Eye, Layers3, SearchCheck } from "lucide-react";
 
 export const highlights = [
   {
-    title: "Real architecture",
+    title: "Architecture",
     description:
-      "Layer sequence, shapes and channel counts are read from the PyTorch model itself and shown in 2D or 3D.",
+      "Switch between 2D and 3D to compare layer shapes and channel counts.",
     icon: Layers3,
   },
   {
-    title: "Real feature maps",
+    title: "Feature maps",
     description:
-      "Select a layer to load its actual activations for your input. Nothing is pre-rendered.",
+      "Select a layer to see which edges, textures and patterns activate its channels.",
     icon: Eye,
   },
   {
-    title: "Measured explanations",
+    title: "Explanations",
     description:
-      "Active-channel analysis, occlusion sensitivity and Grad-CAM, summarised in plain language from the numbers. No language models.",
+      "Use occlusion on digits and Grad-CAM on photographs to see which regions affect the result.",
     icon: SearchCheck,
   },
 ];

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, Search, X } from "lucide-react";
@@ -13,7 +14,6 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { CubeVisual } from "@/components/visuals/cube-visual";
 import { BlobVisual } from "@/components/visuals/blob-visual";
 import { GridVisual } from "@/components/visuals/grid-visual";
 import { ConstellationVisual } from "@/components/visuals/constellation-visual";
@@ -49,42 +49,17 @@ export function ModelHub({
 
   const isOverlay = variant === "overlay";
 
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const updateScrollButtons = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 0);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
-  };
-
-  useEffect(() => {
-    updateScrollButtons();
-  }, [activeCategory, filteredModels.length]);
-
-  const scrollByAmount = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 24;
-    const amount = direction === "left" ? -step : step;
-    el.scrollBy({ left: amount, behavior: "smooth" });
-    setTimeout(updateScrollButtons, 300);
-  };
-
   return (
     <div
       className={
         isOverlay
           ? "fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-8 backdrop-blur-2xl"
-          : "mx-auto w-full max-w-6xl px-6 pb-20"
+          : "w-full"
       }
     >
       <GlassPanel
         intensity="high"
-        className={`relative bg-[#070707]/90 p-5 sm:p-10 ${isOverlay ? "w-full max-w-6xl" : "w-full"
-          }`}
+        className={isOverlay ? "relative max-h-full w-full max-w-6xl overflow-y-auto bg-[#070707] p-5 sm:p-10" : "border-0 bg-transparent shadow-none backdrop-blur-none"}
       >
         {isOverlay && onClose && (
           <Button
@@ -124,10 +99,14 @@ export function ModelHub({
         )}
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-white/50">
-                Models by modality
-              </p>
+            <div className="flex flex-wrap gap-1">
+              {categoryOrder.map(category => (
+                <button key={category} aria-pressed={activeCategory === category}
+                  onClick={() => setActiveCategory(category)}
+                  className="rounded-md border border-transparent px-3 py-2 text-sm text-white/60 hover:text-white aria-pressed:border-white/35 aria-pressed:bg-black aria-pressed:text-white">
+                  {category}
+                </button>
+              ))}
             </div>
             <div className="flex items-center gap-3">
               <div className="relative">
@@ -136,54 +115,16 @@ export function ModelHub({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search models"
-                  className="w-full pl-10 sm:w-64"
+                  aria-label="Search models"
+                  className="w-full rounded-lg pl-10 sm:w-64"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            {categoryOrder.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`rounded-full px-5 py-2 text-sm uppercase tracking-[0.2em] transition ${activeCategory === category
-                    ? "border border-white bg-white text-black"
-                    : "border border-white/20 text-white/60 hover:text-white"
-                  }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative">
-            {canScrollLeft && (
-              <button
-                onClick={() => scrollByAmount("left")}
-                className="absolute left-0 top-16 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
-                aria-label="Scroll left"
-              >
-                ‹
-              </button>
-            )}
-            {canScrollRight && (
-              <button
-                onClick={() => scrollByAmount("right")}
-                className="absolute right-0 top-16 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-2 text-xs text-white/70 shadow-lg backdrop-blur hover:text-white"
-                aria-label="Scroll right"
-              >
-                ›
-              </button>
-            )}
-
-            <div
-              ref={scrollRef}
-              onScroll={updateScrollButtons}
-              className="flex gap-6 overflow-x-auto overflow-y-hidden pb-2 scrollbar-none"
-            >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {filteredModels.length === 0 ? (
-                <div className="min-w-full rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/60">
+                <div className="col-span-full rounded-xl border border-white/10 p-10 text-center text-white/60">
                 No models match the query.
               </div>
             ) : (
@@ -192,10 +133,21 @@ export function ModelHub({
                   return (
                 <Card
                   key={model.name}
-                      className="group relative flex-none basis-full wrap-anywhere bg-gradient-to-b from-white/5 to-white/0 p-4 sm:basis-[calc((100%-1.5rem)/2)] sm:p-6 lg:basis-[calc((100%-3rem)/3)]"
+                      hoverEffect={false}
+                      className="flex flex-col rounded-xl border-white/15 bg-white/[0.025] p-5 shadow-none"
                 >
-                  <div className="mb-4 h-24 rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent transition duration-500 group-hover:rotate-1 group-hover:scale-105">
-                    {model.slug === "voxelstack" && <CubeVisual />}
+                  <div className="mb-5 flex h-32 items-center justify-center overflow-hidden rounded-lg bg-black grayscale">
+                    {model.slug === "voxelstack" && (
+                      <div className="flex gap-1">
+                        <Image src="/vgg-demo/panda/input.png" alt="" width={128} height={128} unoptimized />
+                        <Image src="/vgg-demo/panda/preview.png" alt="" width={128} height={128} unoptimized />
+                      </div>
+                    )}
+                    {model.slug === "mnist" && (
+                      <svg viewBox="0 0 280 120" aria-hidden="true" className="h-full">
+                        <path d="M22 32 Q54 22 80 28 L38 99 M130 43 L151 24 L138 98 M215 26 C190 49 189 80 251 67 M243 29 L230 98" stroke="white" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      </svg>
+                    )}
                     {model.name === "LatentMorph" && <BlobVisual />}
                     {model.name === "PatchFlow" && <GridVisual />}
                     {model.name === "Attentio Core" && <ConstellationVisual />}
@@ -207,7 +159,7 @@ export function ModelHub({
                     {model.name === "GridWalker" && <CompassVisual />}
                   </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs uppercase tracking-[0.3em] text-white/45">
+                  <p className="text-xs font-mono text-white/60">
                     {model.type}
                   </p>
                         {isPlanned && (
@@ -221,7 +173,7 @@ export function ModelHub({
                     {model.name}
                   </h4>
                   <p className="text-sm text-white/55">{model.subtitle}</p>
-                      <p className="mt-3 text-sm text-white/60">
+                      <p className="mt-3 flex-1 text-sm leading-relaxed text-white/65">
                         {model.description}
                       </p>
                   <Button
@@ -232,10 +184,10 @@ export function ModelHub({
                       router.push(`/models/${model.slug}`);
                           }
                     }}
-                        className={`mt-6 w-full transition ${
+                        className={`mt-6 w-full rounded-lg transition ${
                           isPlanned
                             ? "cursor-default bg-white/5 text-white/60 hover:bg-white/5"
-                            : "border-cyan-300/30 hover:border-cyan-300/60"
+                            : "border-white/35 bg-black hover:border-white hover:bg-black"
                         }`}
                       >
                         {isPlanned ? "Planned" : "Explore"}
@@ -244,7 +196,6 @@ export function ModelHub({
                   );
                 })
             )}
-            </div>
           </div>
         </div>
       </GlassPanel>

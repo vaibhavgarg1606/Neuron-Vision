@@ -1,5 +1,7 @@
+import samples from '@/data/vgg-samples.json';
+
 export const liteMode = process.env.NEXT_PUBLIC_DEPLOYMENT_MODE === 'lite';
-export const samples = { clock: 'Analog clock', basketball: 'Basketball' } as const;
+export { samples };
 export type Sample = keyof typeof samples;
 
 export function demoFolder(id: string) {

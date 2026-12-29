@@ -3,44 +3,35 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutGrid, Home } from "lucide-react";
-import { motion } from "framer-motion";
+import { Layers } from "lucide-react";
 
 const navItems = [
-    { name: "Home", href: "/demo", icon: Home },
-    { name: "Models", href: "/selection", icon: LayoutGrid },
+    { name: "Home", href: "/demo" },
+    { name: "Models", href: "/selection" },
 ];
 
 export function Navbar() {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center p-4">
-            <div className="glass-panel flex items-center gap-1 rounded-full border border-white/10 px-2 py-2 shadow-2xl backdrop-blur-xl">
+        <nav className="sticky top-0 z-50 border-b border-white/10 bg-background/95 backdrop-blur">
+            <div className="mx-auto flex h-14 max-w-6xl items-center gap-5 px-4 sm:h-16 sm:gap-8 sm:px-6">
+                <Link href="/demo" className="mr-auto flex items-center gap-2 font-semibold tracking-tight">
+                    <Layers size={20} /> NeuroVision
+                </Link>
                 {navItems.map((item) => {
                     const isActive = pathname === item.href || (item.href === "/selection" && pathname.startsWith("/models/"));
-                    const Icon = item.icon;
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             aria-current={isActive ? "page" : undefined}
                             className={cn(
-                                "relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
-                                isActive ? "text-white" : "text-white/60 hover:text-white"
+                                "flex h-full items-center border-b-2 text-sm font-medium transition-colors",
+                                isActive ? "border-white text-white" : "border-transparent text-white/60 hover:text-white"
                             )}
                         >
-                            {isActive && (
-                                <motion.span
-                                    layoutId="navbar-active"
-                                    className="absolute inset-0 rounded-full bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.1)] ring-1 ring-inset ring-white/20"
-                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                                />
-                            )}
-                            <span className="relative z-10 flex items-center gap-2">
-                                <Icon className="h-4 w-4" />
-                                <span>{item.name}</span>
-                            </span>
+                            {item.name}
                         </Link>
                     );
                 })}

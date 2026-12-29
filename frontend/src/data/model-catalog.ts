@@ -49,7 +49,7 @@ export const modelCatalog: Record<ModelCategory, ModelCard[]> = {
       type: "CNN (ImageNet)",
       subtitle: liteMode ? "Precomputed demo" : "Pretrained Image Classifier",
       description: liteMode
-        ? "Explore two recorded predictions, 16 layers of feature maps and final-layer Grad-CAM."
+        ? "Choose from 12 photographs and explore recorded predictions, 16 layers of feature maps and Grad-CAM."
         : "Upload an image, then explore all 16 layers, their feature maps and Grad-CAM for the top predictions.",
       status: "available",
     },

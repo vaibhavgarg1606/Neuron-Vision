@@ -28,26 +28,34 @@ function DemoInput({ analyze, busy }: { analyze: (sample: Sample) => void; busy:
     const [selected, setSelected] = useState<Sample | null>(null);
     return (
         <div className="space-y-3">
-            <p className="text-xs font-medium uppercase tracking-wider text-cyan-300">Precomputed examples</p>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="text-sm text-white/70">Choose a photograph</p>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-4">
                 {(Object.keys(samples) as Sample[]).map(sample => (
                     <button key={sample} disabled={busy} aria-pressed={selected === sample}
-                        className="rounded-xl border border-white/15 p-2 text-sm hover:border-cyan-300 aria-pressed:border-cyan-400 aria-pressed:bg-cyan-400/10"
+                        title={samples[sample].label}
+                        className="overflow-hidden rounded-md ring-white/90 ring-offset-2 ring-offset-black transition-opacity hover:opacity-80 aria-pressed:ring-2"
                         onClick={() => { setSelected(sample); analyze(sample); }}>
-                        <Image src={`/vgg-demo/${sample}/input.png`} alt="" width={224} height={224} unoptimized className="mb-2 w-full rounded-lg" />
-                        {samples[sample]}
+                        <Image src={`/vgg-demo/${sample}/input.png`} alt={samples[sample].label} width={224} height={224} unoptimized className="aspect-square w-full" />
                     </button>
                 ))}
             </div>
-            <p className="text-xs text-gray-400">Select an example to load its results. The basketball is a misclassification: compare the top five classes in Grad-CAM.</p>
+            {selected && (
+                <figure className="mx-auto max-w-56 pt-2">
+                    <Image src={`/vgg-demo/${selected}/input.png`} alt={samples[selected].label} width={224} height={224} unoptimized className="w-full rounded-lg" />
+                    <figcaption className="mt-2 flex justify-between gap-2 text-xs text-white/70">
+                        {samples[selected].label}
+                        <a className="underline underline-offset-2" href={`https://images.unsplash.com/photo-${samples[selected].photo}`} target="_blank" rel="noreferrer">Unsplash</a>
+                    </figcaption>
+                </figure>
+            )}
         </div>
     );
 }
 
 export default function VoxelStackPage() {
     if (liteMode) return (
-        <ModelExplorer model="vgg16" title="VGG16 demo"
-            description="Explore recorded VGG16 predictions, all 16 layers, up to 16 maps per layer and final-layer Grad-CAM. Custom uploads are available in the full version."
+        <ModelExplorer model="vgg16" title="VGG16"
+            description="Select a photo to explore its precomputed prediction, feature maps and Grad-CAM for the top five classes. Custom uploads are available in the full version."
             renderInput={ctx => <DemoInput {...ctx} />}
         />
     );
