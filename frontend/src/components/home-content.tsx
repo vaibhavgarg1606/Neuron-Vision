@@ -1,78 +1,51 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { HeroSection } from "@/components/hero-section";
 import { highlights } from "@/data/home-data";
-import { availableModels, plannedModels } from "@/data/model-catalog";
+import { availableModels } from "@/data/model-catalog";
+import { liteMode, samples } from "@/lib/api/demo";
+import { Card } from "@/components/ui/card";
 
-type HomeContentProps = {
-  showHero?: boolean;
-};
-
-export function HomeContent({ showHero = true }: HomeContentProps) {
-  const available = availableModels();
-  const planned = plannedModels();
+export function HomeContent() {
+  const models = availableModels();
   const stats = [
-    { label: "Interactive models", value: String(available.length) },
-    { label: "Architecture views", value: "2D & 3D" },
-    { label: "Insights", value: "3 methods" },
+    { label: "Models", value: `${models.length} available` },
+    { label: "Views", value: "2D & 3D" },
+    { label: "MNIST", value: "Live input" },
+    { label: "VGG16", value: liteMode ? `${Object.keys(samples).length} photos` : "Upload" },
   ];
-
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
-      {showHero && <HeroSection stats={stats} />}
-
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs uppercase tracking-[0.4em] text-cyan-300/70">
-            What you can do
-          </p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Look inside a network instead of trusting its output.
-          </h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
-            {highlights.map((item) => (
-              <div key={item.title} className="group border-t border-white/10 pt-6 transition-colors hover:border-cyan-400/50">
-                <item.icon className="h-7 w-7 text-cyan-300 transition-transform duration-300 group-hover:scale-110" />
-                <h3 className="mt-5 text-xl font-semibold">{item.title}</h3>
-                <p className="mt-2 text-white/60">{item.description}</p>
+    <main className="pb-20 text-white">
+      <HeroSection stats={stats} />
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <p className="text-center text-xs uppercase tracking-[0.4em] text-white/50">Core features</p>
+        <h2 className="mt-4 text-center text-3xl font-semibold tracking-tight sm:text-4xl">Explore NeuroVision</h2>
+        <div className="mt-9 grid gap-6 md:grid-cols-3">
+          {highlights.map(item => (
+            <Card key={item.title} hoverEffect={false} className="bg-[#0b0b0b] lg:p-8">
+              <item.icon size={36} strokeWidth={1.5} />
+              <h3 className="mt-6 text-xl font-semibold lg:text-2xl">{item.title}</h3>
+              <p className="mt-3 text-white/65">{item.description}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+      <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6">
+        <p className="text-center text-xs uppercase tracking-[0.4em] text-white/50">Datasets &amp; experiments</p>
+        <h2 className="mt-4 text-center text-3xl font-semibold tracking-tight sm:text-4xl">Hands-on labs</h2>
+        <div className="mt-9 grid gap-6 md:grid-cols-2">
+          {models.map(model => (
+            <Link key={model.slug} href={`/models/${model.slug}`}
+              className="group rounded-3xl border border-white/10 bg-[#0b0b0b] p-6 transition-colors hover:border-white/40 lg:p-8">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-medium">{model.name}</h3>
+                <ArrowUpRight size={20} className="text-white/50 group-hover:text-white" />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-6 pb-24">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs uppercase tracking-[0.4em] text-cyan-300/70">
-            Models
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {available.map((model) => (
-              <Link
-                key={model.slug}
-                href={`/models/${model.slug}`}
-                className="group flex items-center justify-between gap-6 rounded-3xl border border-white/10 bg-white/[0.03] p-8 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-white/[0.06] hover:shadow-[0_0_40px_rgba(34,211,238,0.08)]"
-              >
-                <div>
-                  <p className="text-xs uppercase tracking-[0.3em] text-white/45">
-                    {model.type}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-semibold">{model.name}</h3>
-                  <p className="mt-2 text-white/60">{model.description}</p>
-                </div>
-                <ArrowRight className="h-6 w-6 shrink-0 text-white/40 transition-all group-hover:translate-x-1 group-hover:text-cyan-300" />
-              </Link>
-            ))}
-          </div>
-          <p className="mt-6 text-sm text-white/45">
-            Planned, not yet implemented:{" "}
-            {planned.map((model) => model.name).join(", ")}.{" "}
-            <Link href="/selection" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
-              See the full list
+              <p className="mt-2 text-sm leading-relaxed text-white/65">{model.description}</p>
             </Link>
-          </p>
+          ))}
         </div>
       </section>
-    </div>
+    </main>
   );
 }

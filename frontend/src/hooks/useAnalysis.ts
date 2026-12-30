@@ -20,7 +20,7 @@ export function useAnalysis(model: string) {
     const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
     const liveFeatureMaps = useMemo(() => selectLiveFeatureMaps(state), [state]);
 
-    const analyze = useCallback((input: File | number[]) => controller.analyze(model, input), [controller, model]);
+    const analyze = useCallback((input: analysesApi.AnalysisInput) => controller.analyze(model, input), [controller, model]);
     const loadLayer = useCallback((layerId: string) => controller.loadLayer(layerId), [controller]);
     const loadMore = useCallback((layerId: string) => controller.loadMore(layerId), [controller]);
     const reset = useCallback(() => controller.reset(), [controller]);

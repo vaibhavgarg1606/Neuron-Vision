@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: neuron-vision-mnist
+    branch: vercel-deployment
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements-lite.txt && python manage.py check
+    startCommand: gunicorn visxai_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 1 --timeout 90
+    healthCheckPath: /api/v1/models/mnist/architecture/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: DEPLOYMENT_MODE
+        value: lite
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

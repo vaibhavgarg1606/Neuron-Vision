@@ -15,8 +15,8 @@ export function Navbar() {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center p-4">
-            <div className="glass-panel flex items-center gap-1 rounded-full border border-white/10 px-2 py-2 shadow-2xl backdrop-blur-xl">
+        <nav className="pointer-events-none sticky top-0 z-50 flex justify-center py-3 sm:py-4">
+            <div className="glass-panel pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 px-2 py-2 shadow-2xl backdrop-blur-xl">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href || (item.href === "/selection" && pathname.startsWith("/models/"));
                     const Icon = item.icon;

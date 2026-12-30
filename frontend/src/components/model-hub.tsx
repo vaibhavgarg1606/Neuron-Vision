@@ -13,7 +13,6 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { CubeVisual } from "@/components/visuals/cube-visual";
 import { BlobVisual } from "@/components/visuals/blob-visual";
 import { GridVisual } from "@/components/visuals/grid-visual";
 import { ConstellationVisual } from "@/components/visuals/constellation-visual";
@@ -61,16 +60,21 @@ export function ModelHub({
   };
 
   useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollLeft = 0;
     updateScrollButtons();
-  }, [activeCategory, filteredModels.length]);
+    const observer = new ResizeObserver(updateScrollButtons);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeCategory, search]);
 
   const scrollByAmount = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 24;
+    const step = (el.firstElementChild?.getBoundingClientRect().width ?? el.clientWidth) + parseFloat(getComputedStyle(el).columnGap);
     const amount = direction === "left" ? -step : step;
     el.scrollBy({ left: amount, behavior: "smooth" });
-    setTimeout(updateScrollButtons, 300);
   };
 
   return (
@@ -136,6 +140,7 @@ export function ModelHub({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search models"
+                  aria-label="Search models"
                   className="w-full pl-10 sm:w-64"
                 />
               </div>
@@ -147,6 +152,7 @@ export function ModelHub({
               <button
                 key={category}
                 onClick={() => setActiveCategory(category)}
+                aria-pressed={activeCategory === category}
                 className={`rounded-full px-5 py-2 text-sm uppercase tracking-[0.2em] transition ${activeCategory === category
                     ? "border border-white bg-white text-black"
                     : "border border-white/20 text-white/60 hover:text-white"
@@ -180,7 +186,7 @@ export function ModelHub({
             <div
               ref={scrollRef}
               onScroll={updateScrollButtons}
-              className="flex gap-6 overflow-x-auto overflow-y-hidden pb-2 scrollbar-none"
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto overflow-y-hidden pb-2 scrollbar-none"
             >
             {filteredModels.length === 0 ? (
                 <div className="min-w-full rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/60">
@@ -192,10 +198,31 @@ export function ModelHub({
                   return (
                 <Card
                   key={model.name}
-                      className="group relative flex-none basis-full wrap-anywhere bg-gradient-to-b from-white/5 to-white/0 p-4 sm:basis-[calc((100%-1.5rem)/2)] sm:p-6 lg:basis-[calc((100%-3rem)/3)]"
+                      className="group relative flex flex-none basis-full snap-start flex-col wrap-anywhere bg-gradient-to-b from-white/5 to-white/0 p-4 sm:basis-[calc((100%-1.5rem)/2)] sm:p-6 lg:basis-[calc((100%-3rem)/3)]"
                 >
                   <div className="mb-4 h-24 rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent transition duration-500 group-hover:rotate-1 group-hover:scale-105">
-                    {model.slug === "voxelstack" && <CubeVisual />}
+                    {model.slug === "voxelstack" && (
+                      <svg viewBox="0 0 280 120" aria-hidden="true" className="h-full w-full" stroke="white">
+                        <path d="M28 24 250 51 M28 96 250 69 M28 60 H250" strokeOpacity=".35" strokeDasharray="3 4" />
+                        {[2, 2, 3, 3, 3].map((count, block) => {
+                          const size = 76 - block * 12;
+                          return (
+                            <g key={block} transform={`translate(${28 + block * 44} 60) skewY(-18)`}>
+                              {Array.from({ length: count }, (_, i) => (
+                                <rect key={i} x={i * 6} y={-size / 2} width={size * 0.36} height={size}
+                                  rx="2" fill={i === count - 1 ? "#383838" : "#161616"} strokeOpacity={i === count - 1 ? 0.95 : 0.55} />
+                              ))}
+                            </g>
+                          );
+                        })}
+                        <path d="M237 48v24 M244 50v20 M251 54v12" strokeWidth="3" strokeLinecap="round" />
+                      </svg>
+                    )}
+                    {model.slug === "mnist" && (
+                      <svg viewBox="0 0 280 120" aria-hidden="true" className="h-full w-full">
+                        <path d="M22 32 Q54 22 80 28 L38 99 M130 43 L151 24 L138 98 M215 26 C190 49 189 80 251 67 M243 29 L230 98" stroke="white" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      </svg>
+                    )}
                     {model.name === "LatentMorph" && <BlobVisual />}
                     {model.name === "PatchFlow" && <GridVisual />}
                     {model.name === "Attentio Core" && <ConstellationVisual />}
@@ -221,24 +248,20 @@ export function ModelHub({
                     {model.name}
                   </h4>
                   <p className="text-sm text-white/55">{model.subtitle}</p>
-                      <p className="mt-3 text-sm text-white/60">
+                      <p className="mt-3 flex-1 text-sm text-white/60">
                         {model.description}
                       </p>
                   <Button
-                    variant="glass"
-                        disabled={isPlanned}
-                    onClick={() => {
-                          if (!isPlanned) {
-                      router.push(`/models/${model.slug}`);
-                          }
-                    }}
-                        className={`mt-6 w-full transition ${
-                          isPlanned
-                            ? "cursor-default bg-white/5 text-white/60 hover:bg-white/5"
-                            : "border-cyan-300/30 hover:border-cyan-300/60"
-                        }`}
-                      >
-                        {isPlanned ? "Planned" : "Explore"}
+                    variant="outline"
+                    disabled={isPlanned}
+                    onClick={() => router.push(`/models/${model.slug}`)}
+                    className={`mt-6 w-full transition ${
+                      isPlanned
+                        ? "cursor-default bg-white/5 text-white/60"
+                        : "bg-white/5 hover:border-white/40 focus-visible:ring-white/50"
+                    }`}
+                  >
+                    {isPlanned ? "Planned" : "Launch"}
                   </Button>
                 </Card>
                   );

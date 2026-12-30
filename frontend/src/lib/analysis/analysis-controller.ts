@@ -1,5 +1,5 @@
 import { ApiError, isAbortError } from '@/lib/api/client';
-import type { AnalysisLayer, AnalysisSummary, ChannelDescriptor, FeatureMapPage } from '@/lib/api/analyses';
+import type { AnalysisInput, AnalysisLayer, AnalysisSummary, ChannelDescriptor, FeatureMapPage } from '@/lib/api/analyses';
 import type { LiveFeatureMaps } from '@/types/model-api';
 
 export const DEFAULT_PAGE_SIZE = 16;
@@ -8,6 +8,8 @@ export type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
 /** Client-side cache entry for one layer: channel images fetched so far, as object URLs. */
 export interface LayerLoadState {
+    /** Recorded previews for ranked channels outside the demo's first page. */
+    previews?: Record<number, string>;
     status: LoadStatus;
     error: string | null;
     /** Channel count reported by the server. */
@@ -29,7 +31,7 @@ export interface AnalysisState {
 
 /** The backend calls the controller depends on (injectable for tests). */
 export interface AnalysisApi {
-    createAnalysis(model: string, input: File | number[], options?: { signal?: AbortSignal }): Promise<AnalysisSummary>;
+    createAnalysis(model: string, input: AnalysisInput, options?: { signal?: AbortSignal }): Promise<AnalysisSummary>;
     fetchFeatureMapPage(
         analysisId: string,
         layerId: string,
@@ -91,7 +93,7 @@ export class AnalysisController {
 
     getState = (): AnalysisState => this.state;
 
-    async analyze(model: string, input: File | number[]): Promise<void> {
+    async analyze(model: string, input: AnalysisInput): Promise<void> {
         const previousId = this.state.analysis?.analysis_id;
         const { epoch, signal } = this.invalidate();
         this.setState({ status: 'analyzing', error: null, analysis: null, layers: {} });
@@ -171,6 +173,7 @@ export class AnalysisController {
                 status: 'loaded',
                 error: null,
                 total: descriptors.channels,
+                previews: descriptors.previews,
                 urls: [...current.urls, ...blobUrls],
                 stats: [...current.stats, ...descriptors.feature_maps.map((item: ChannelDescriptor) => item.stats)],
                 nextOffset: descriptors.next_offset,

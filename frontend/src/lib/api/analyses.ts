@@ -1,4 +1,5 @@
-import { API_BASE_URL, ApiError, apiUrl, deleteRequest, getBlob, getJson, postForm, postJson } from './client';
+import { API_BASE_URL, ApiError, deleteRequest, getBlob, getJson, postForm, postJson } from './client';
+import { demoFolder, demoJson, liteMode, type Sample } from './demo';
 import type { ClassProbability } from '@/types/model-api';
 
 export interface LayerStats {
@@ -79,6 +80,7 @@ export interface ChannelDescriptor {
 }
 
 export interface FeatureMapPage {
+    previews?: Record<number, string>;
     analysis_id: string;
     layer_id: string;
     channels: number;
@@ -98,7 +100,15 @@ const ANALYSES_PATH = '/api/v1/analyses/';
  * Image models: multipart/form-data with the file in the `image` part and the model name in `model`.
  * Pixel models (MNIST): JSON `{model, pixels}`, the numeric input the model consumes.
  */
-export function createAnalysis(model: string, input: File | number[], options: RequestOptions = {}): Promise<AnalysisSummary> {
+export type AnalysisInput = File | number[] | Sample;
+
+export function createAnalysis(model: string, input: AnalysisInput, options: RequestOptions = {}): Promise<AnalysisSummary> {
+    if (typeof input === 'string') {
+        const folder = demoFolder(`demo-${input}`);
+        if (!folder || model !== 'vgg16') return Promise.reject(new Error('Unknown example.'));
+        return demoJson(`${folder}/summary.json`, options.signal);
+    }
+    if (liteMode && model !== 'mnist') return Promise.reject(new Error('Only MNIST supports live inference in this deployment.'));
     if (Array.isArray(input)) {
         return postJson<AnalysisSummary>(ANALYSES_PATH, { model, pixels: input }, options);
     }
@@ -110,10 +120,8 @@ export function createAnalysis(model: string, input: File | number[], options: R
 
 /** Layer sequence derived from the real model; available before any analysis. */
 export function fetchArchitecture(model: string, options: RequestOptions = {}): Promise<Architecture> {
+    if (liteMode && model === 'vgg16') return demoJson('/vgg-demo/architecture.json', options.signal);
     const path = `/api/v1/models/${encodeURIComponent(model)}/architecture/`;
-
-    console.log("[ARCHITECTURE PATH]", path);
-    console.log("[ARCHITECTURE URL]", apiUrl(path));
 
     return getJson<Architecture>(path, options);
 }
@@ -125,6 +133,8 @@ export function fetchFeatureMapPage(
     limit: number,
     options: RequestOptions = {}
 ): Promise<FeatureMapPage> {
+    const folder = demoFolder(analysisId);
+    if (folder) return demoJson(`${folder}/${encodeURIComponent(layerId)}-maps.json`, options.signal);
     const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
     return getJson<FeatureMapPage>(
         `${ANALYSES_PATH}${encodeURIComponent(analysisId)}/layers/${encodeURIComponent(layerId)}/feature-maps/?${query}`,
@@ -134,6 +144,9 @@ export function fetchFeatureMapPage(
 
 /** Fetches one channel as a PNG Blob from the `image_url` the server returned in a feature-map page. */
 export function fetchChannelImage(imageUrl: string, options: RequestOptions = {}): Promise<Blob> {
+    if (liteMode && imageUrl.startsWith('data:image/png;base64,')) {
+        return fetch(imageUrl, { signal: options.signal }).then(response => response.blob());
+    }
     // Credentials are sent with this request, so only ever follow server-relative analysis URLs.
     if (!imageUrl.startsWith(ANALYSES_PATH)) {
         return Promise.reject(new ApiError('Unexpected image URL', 400));
@@ -147,6 +160,7 @@ export function channelImageUrl(analysisId: string, layerId: string, channel: nu
 }
 
 export function deleteAnalysis(analysisId: string, options: RequestOptions = {}): Promise<void> {
+    if (demoFolder(analysisId)) return Promise.resolve();
     return deleteRequest(`${ANALYSES_PATH}${encodeURIComponent(analysisId)}/`, options);
 }
 

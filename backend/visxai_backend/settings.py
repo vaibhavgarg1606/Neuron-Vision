@@ -52,6 +52,17 @@ if not SECRET_KEY:
     raise ImproperlyConfigured('Set DJANGO_SECRET_KEY (see backend/.env.example).')
 
 ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS')
+DEPLOYMENT_MODE = os.environ.get('DEPLOYMENT_MODE', 'full')
+if DEPLOYMENT_MODE not in ('full', 'lite'):
+    raise ImproperlyConfigured('DEPLOYMENT_MODE must be full or lite.')
+if DEPLOYMENT_MODE == 'lite':
+    if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+        ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
+    NV_ANALYSIS_MAX_TOTAL_BYTES = 8 * 1024 * 1024
+    NV_ANALYSIS_MAX_COUNT = 16
+    NV_ANALYSIS_MAX_PER_OWNER = 2
+    if not (BASE_DIR / 'saved_models' / 'mnist_cnn.pth').is_file():
+        raise ImproperlyConfigured('Lite deployment requires trained MNIST weights.')
 
 
 # Application definition
