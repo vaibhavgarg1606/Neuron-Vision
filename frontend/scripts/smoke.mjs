@@ -43,19 +43,23 @@ try {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
   await page.goto("/");
-  await page.getByRole("link", { name: "Explore models" }).waitFor();
-  const gap = await page.evaluate(() => document.querySelector("h1").getBoundingClientRect().top - document.querySelector("nav").getBoundingClientRect().bottom);
-  assert.ok(gap >= 0 && gap <= 40, `Unexpected navigation gap: ${gap}px`);
+  await page.getByRole("link", { name: "View Models" }).waitFor();
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const gap = await page.getByTestId("hero-panel").evaluate(panel =>
+      panel.getBoundingClientRect().top - document.querySelector("nav > div").getBoundingClientRect().bottom);
+    assert.ok(gap >= 0 && gap <= 24, `Unexpected hero gap at ${width}: ${gap}px`);
+  }
   await checkLayout(page);
   await page.setViewportSize({ width: 280, height: 600 });
   await page.getByText(/Please widen/).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: "Explore models" }).click();
+  await page.getByRole("link", { name: "View Models" }).click();
   const search = page.getByPlaceholder("Search models");
   await search.waitFor();
   await checkLayout(page);
   await search.fill("MNIST");
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByRole("button", { name: "Launch", exact: true }).click();
   await page.getByTestId("architecture-2d").waitFor();
   await checkLayout(page);
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -132,7 +136,7 @@ try {
   const page = await noGraphics.newPage({ baseURL });
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/demo");
-  await page.getByRole("link", { name: "Try MNIST" }).click();
+  await page.getByRole("link", { name: "Open Playground" }).click();
   await page.getByTestId("architecture-2d").waitFor();
   await page.getByRole("tab", { name: "3D" }).click();
   await page.getByText(/3D is unavailable/).waitFor();

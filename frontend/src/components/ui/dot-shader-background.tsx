@@ -104,13 +104,13 @@ function Scene() {
         };
       case "dark":
         return {
-          dotColor: "#D9FEFF",
+          dotColor: "#FFFFFF",
           bgColor: "#050505",
           dotOpacity: 0.12,
         };
       default:
         return {
-          dotColor: "#D9FEFF",
+          dotColor: "#FFFFFF",
           bgColor: "#050505",
           dotOpacity: 0.1,
         };
